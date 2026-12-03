@@ -68,6 +68,7 @@ Todas ficam em `constantes.h` (nenhum valor "solto" no código).
 | `BOMBAS_POR_JOGADOR` | 3        | bombas ativas ao mesmo tempo por jogador      |
 | `TOLERANCIA_MS`      | 100 ms   | tolerância aceita na medição do pavio         |
 | `MIN_LINHAS_COLUNAS` | 5        | tamanho mínimo de um mapa                     |
+| `EMPURRAR_BOMBA`     | `true`   | liga o empurrão de bombas (ver regras)        |
 
 ## (c) Decisões de projeto das structs
 
@@ -261,7 +262,13 @@ Nenhuma função de `regras.cpp` imprime, lê arquivo ou espera.
   `proximoPasso = agoraJogo + PASSO_MS` (e não `+= PASSO_MS`), então um ciclo
   lento ou um jogador parado não acumula passos. Só a célula de destino é
   conferida (parede, bloco, bomba, outro jogador vivo): quem coloca a bomba pode
-  sair da célula dela, mas não consegue voltar.
+  sair da célula dela, mas não consegue voltar (salvo com `EMPURRAR_BOMBA`).
+- **Empurrar bomba (opcional, ligado):** com `EMPURRAR_BOMBA = true` em
+  `constantes.h`, andar contra uma bomba (de qualquer jogador) a move uma célula
+  na mesma direção, e o jogador ocupa o lugar dela no mesmo passo. Só acontece
+  se a célula seguinte estiver dentro do mapa, vazia, sem bomba, sem jogador
+  vivo e sem chama; senão nada se move. O pavio não reinicia. O computador não
+  empurra bombas (continua tratando-as como obstáculo).
 - **Bomba:** no máximo `BOMBAS_POR_JOGADOR` ativas por jogador e nunca em célula
   que já tem bomba. Explode quando `agoraJogo - instanteColocada >= PAVIO_MS`.
 - **Explosão em cadeia:** uma fila de índices (`VetorDinamico<int>`) recebe as

@@ -22,6 +22,31 @@ static bool celulaLivre(const Partida* partida, int linha, int coluna, int quem)
     return !(outro.vivo && outro.linha == linha && outro.coluna == coluna);
 }
 
+static bool temChamaEm(const Partida* partida, int linha, int coluna) {
+    for (int i = 0; i < partida->chamas.quantidade; i++) {
+        const Chama& c = partida->chamas.dados[i];
+        if (c.linha == linha && c.coluna == coluna) return true;
+    }
+    return false;
+}
+
+
+static void empurrarBomba(Partida* partida, int indice, int linha, int coluna, int dLinha,
+                          int dColuna) {
+    int i = indiceBombaEm(partida, linha, coluna);
+    if (i < 0) return;
+    const Jogador& outro = partida->jogadores[1 - indice];
+    if (outro.vivo && outro.linha == linha && outro.coluna == coluna) return;
+
+    int destinoLinha = linha + dLinha;
+    int destinoColuna = coluna + dColuna;
+    if (!celulaLivre(partida, destinoLinha, destinoColuna, indice)) return;
+    if (temChamaEm(partida, destinoLinha, destinoColuna)) return;
+
+    partida->bombas.dados[i].linha = destinoLinha;
+    partida->bombas.dados[i].coluna = destinoColuna;
+}
+
 bool moverJogador(Partida* partida, int indice, int dLinha, int dColuna) {
     Jogador* j = &partida->jogadores[indice];
     if (!j->vivo || (dLinha == 0 && dColuna == 0)) return false;
@@ -29,11 +54,11 @@ bool moverJogador(Partida* partida, int indice, int dLinha, int dColuna) {
 
     int linha = j->linha + dLinha;
     int coluna = j->coluna + dColuna;
+    if (EMPURRAR_BOMBA) empurrarBomba(partida, indice, linha, coluna, dLinha, dColuna);
     if (!celulaLivre(partida, linha, coluna, indice)) return false;
 
     j->linha = linha;
     j->coluna = coluna;
-    // Conta a partir de agora (e nao do passo anterior) para nao acumular passos.
     j->proximoPasso = partida->relogio.agoraJogo + PASSO_MS;
     return true;
 }

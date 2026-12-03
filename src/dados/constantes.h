@@ -15,6 +15,9 @@ constexpr int BOMBAS_POR_JOGADOR  = 3;
 constexpr int RODADAS_PARTIDA     = 3;
 constexpr int RODADAS_PARA_VENCER = RODADAS_PARTIDA / 2 + 1;  // maioria das rodadas
 
+// true: andar contra uma bomba a empurra uma celula, se a celula seguinte estiver livre
+constexpr bool EMPURRAR_BOMBA     = true;
+
 // Mapas e nomes
 constexpr int MIN_LINHAS_COLUNAS  = 5;
 constexpr int TAM_NOME_JOGADOR    = 10;

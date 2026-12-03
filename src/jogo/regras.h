@@ -4,6 +4,7 @@
 #include "../dados/estruturas.h"
 
 // Move o jogador uma celula se o passo ja foi liberado e o destino estiver livre.
+// Com EMPURRAR_BOMBA, uma bomba no destino e antes empurrada, se puder.
 bool moverJogador(Partida* partida, int indice, int dLinha, int dColuna);
 
 // Coloca bomba na celula do jogador, respeitando o limite e celulas ocupadas.

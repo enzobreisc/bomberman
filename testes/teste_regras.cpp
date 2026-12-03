@@ -82,12 +82,82 @@ static void testarBombas() {
     VERIFICA(!colocarBomba(&p, 0));                        // limite de 3
     VERIFICA(p.jogadores[0].bombasAtivas == BOMBAS_POR_JOGADOR);
 
-    // Pode sair da celula da propria bomba, mas nao voltar.
+    // Pode sair da celula da propria bomba, mas nao voltar (a nao ser empurrando-a).
     posicionar(&p, 0, 3, 3);
     p.relogio.agoraJogo = PASSO_MS;
     VERIFICA(moverJogador(&p, 0, 1, 0));
     p.relogio.agoraJogo += PASSO_MS;
+    VERIFICA(moverJogador(&p, 0, -1, 0) == EMPURRAR_BOMBA);
+    encerrarPartida(&p);
+}
+
+// So roda com EMPURRAR_BOMBA ligado.
+static void testarEmpurrar() {
+    Partida p;
+    iniciar(&p);
+    posicionar(&p, 0, 3, 3);
+    colocarBomba(&p, 0);
+    posicionar(&p, 0, 3, 2);
+    p.relogio.agoraJogo = PASSO_MS;
+
+    // Empurra uma celula: a bomba e o jogador andam, o pavio nao reinicia.
+    VERIFICA(moverJogador(&p, 0, 0, 1));
+    VERIFICA(p.jogadores[0].coluna == 3);
+    VERIFICA(p.bombas.dados[0].linha == 3 && p.bombas.dados[0].coluna == 4);
+    VERIFICA(p.bombas.dados[0].instanteColocada == 0);
+    VERIFICA(!moverJogador(&p, 0, 0, 1));                  // passo ainda nao liberado
+    VERIFICA(p.bombas.dados[0].coluna == 4);
+
+    // Outro jogador atras da bomba: nada se move.
+    p.relogio.agoraJogo += PASSO_MS;
+    posicionar(&p, 1, 3, 5);
+    VERIFICA(!moverJogador(&p, 0, 0, 1));
+    VERIFICA(p.jogadores[0].coluna == 3 && p.bombas.dados[0].coluna == 4);
+
+    // Outra bomba atras.
+    posicionar(&p, 1, 3, 5);
+    colocarBomba(&p, 1);
+    posicionar(&p, 1, 5, 7);
+    VERIFICA(!moverJogador(&p, 0, 0, 1));
+    VERIFICA(p.bombas.dados[0].coluna == 4 && p.bombas.dados[1].coluna == 5);
+    encerrarPartida(&p);
+
+    // Outro jogador ainda em cima da propria bomba: ela nao sai de baixo dele.
+    iniciar(&p);
+    posicionar(&p, 1, 3, 4);
+    colocarBomba(&p, 1);
+    posicionar(&p, 0, 3, 3);
+    VERIFICA(!moverJogador(&p, 0, 0, 1));
+    VERIFICA(p.jogadores[0].coluna == 3 && p.bombas.dados[0].coluna == 4);
+    encerrarPartida(&p);
+
+    // Bloco em (1,3) atras da bomba.
+    iniciar(&p);
+    posicionar(&p, 0, 1, 2);
+    colocarBomba(&p, 0);
+    posicionar(&p, 0, 1, 1);
+    VERIFICA(!moverJogador(&p, 0, 0, 1));
+    VERIFICA(p.bombas.dados[0].coluna == 2);
+    encerrarPartida(&p);
+
+    // Parede atras da bomba.
+    iniciar(&p);
+    posicionar(&p, 0, 1, 1);
+    colocarBomba(&p, 0);
+    posicionar(&p, 0, 2, 1);
     VERIFICA(!moverJogador(&p, 0, -1, 0));
+    VERIFICA(p.bombas.dados[0].linha == 1);
+    encerrarPartida(&p);
+
+    // Chama atras da bomba.
+    iniciar(&p);
+    posicionar(&p, 0, 3, 3);
+    colocarBomba(&p, 0);
+    posicionar(&p, 0, 3, 2);
+    Chama chama = {3, 4, CHAMA_MS, false};
+    adicionarItem(&p.chamas, chama);
+    VERIFICA(!moverJogador(&p, 0, 0, 1));
+    VERIFICA(p.bombas.dados[0].coluna == 3);
     encerrarPartida(&p);
 }
 
@@ -213,6 +283,7 @@ static void testarTempoEsgotado() {
 int main() {
     testarMovimento();
     testarBombas();
+    if (EMPURRAR_BOMBA) testarEmpurrar();
     testarParedeEBloco();
     testarPavio();
     testarCadeia();
