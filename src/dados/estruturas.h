@@ -24,6 +24,7 @@ struct Jogador {
     int rodadasVencidas;
     int bombasAtivas;
     long long proximoPasso;  // instante (relogio do jogo) do proximo passo
+    bool computador;         // true: as acoes vem de decidirAcoesComputador, nao do teclado
 };
 
 struct Bomba {
@@ -39,6 +40,7 @@ struct Chama {
     int linha;
     int coluna;
     long long instanteFim;
+    bool sobreBloco;  // bloco atingido: continua no mapa ate a chama se apagar
 };
 
 // Relogio do jogo: so avanca quando nao esta pausado.
@@ -46,12 +48,6 @@ struct Relogio {
     std::chrono::steady_clock::time_point inicioCiclo;
     long long agoraJogo;    // ms
     long long sobraMicros;  // fracao de ms ainda nao somada (evita atraso acumulado)
-};
-
-// Uma celula da arena (usada para os blocos atingidos numa explosao).
-struct Posicao {
-    int linha;
-    int coluna;
 };
 
 // O que cada jogador quer fazer neste ciclo. Direcao: -1, 0 ou 1.

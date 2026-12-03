@@ -17,6 +17,7 @@
                 "src/arquivos/historico.cpp",
                 "src/interface/menu.cpp",
                 "src/interface/tela.cpp",
+                "src/jogo/computador.cpp",
                 "-o", "bomberman.exe"
             ],
             "options": { "cwd": "${workspaceFolder}" },
